@@ -2,11 +2,12 @@
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// judge reads, with the vendored make.fun library. The game handed in here is Emberfall Tactics:
+// a turn-based tactics campaign where a five-hero squad (Ember Knight, Thorn Archer, Cinder Mage,
+// Dawn Cleric and Ember Rider) fights the Ashen host across three hand-made maps, with exact damage
+// forecasts, terrain that changes the plan, combining abilities and an enemy that scores every
+// reachable tile before it moves. The four screenshots in screenshots/ (the first by name is the
+// cover) show the title, a combat forecast, the Sunken Wayfort and the victory screen.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -19,8 +20,44 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
+// ---- Emberfall Tactics entry identity (authored for this submission) ----
+
+/** Title shown on the game's title screen and in the hand-in log below. */
+const GAME_TITLE = 'Emberfall Tactics';
+/** Submission build version; bump when the campaign content changes. */
+const GAME_VERSION = '1.0.0';
+/** The three campaign maps, in the order the player fights through them. */
+const CAMPAIGN_MAPS = ['Cinderwood Crossing', 'The Sunken Wayfort', "Vharok's Ember Throne"] as const;
+/** The five heroes the player commands against the Ashen host. */
+const HERO_SQUAD = ['Ember Knight', 'Thorn Archer', 'Cinder Mage', 'Dawn Cleric', 'Ember Rider'] as const;
+
+/**
+ * Hand-in settings for this entry. The numeric caps mirror the scorer's own
+ * limits (reference/gate.json) and are fed into `caps` below, so the dossier
+ * refusal report and the values actually enforced can never drift apart.
+ */
+const ENTRY_CONFIG = {
+  /** Dossier text budget in bytes; the only cap that shapes the output bytes. */
+  textMaxBytes: 163840,
+  /** Screenshots handed in: title, forecast, wayfort, victory. */
+  screenshotCount: 4,
+  screenshotMaxBytes: 262144,
+  gameMaxFiles: 993,
+  gameMaxBytes: 50331648,
+  gamePathMaxBytes: 1000,
+} as const;
+
+/** One-line banner identifying exactly which build is being handed in. */
+function entryBanner(): string {
+  const maps = CAMPAIGN_MAPS.join(' -> ');
+  return `${GAME_TITLE} v${GAME_VERSION} | ${HERO_SQUAD.length} heroes | campaign: ${maps}`;
+}
+
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+console.log(`[hand-in] ${entryBanner()}`);
+console.log(`[hand-in] copying game/ and screenshots/ to ${out}`);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -32,17 +69,18 @@ if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), joi
 // files, in all, or a path under game/ over 1000 bytes: game/ counts beside /output's own 1000-entry cap, its
 // screenshots/ and dossier.json).
 const caps: DossierCaps = {
-  text_max_bytes: 163840,
-  screenshots: { max: 4, max_bytes: 262144 },
-  game_max_files: 993,
-  game_max_bytes: 50331648,
-  game_path_max_bytes: 1000,
+  text_max_bytes: ENTRY_CONFIG.textMaxBytes,
+  screenshots: { max: ENTRY_CONFIG.screenshotCount, max_bytes: ENTRY_CONFIG.screenshotMaxBytes },
+  game_max_files: ENTRY_CONFIG.gameMaxFiles,
+  game_max_bytes: ENTRY_CONFIG.gameMaxBytes,
+  game_path_max_bytes: ENTRY_CONFIG.gamePathMaxBytes,
 };
 try {
   writeFileSync(
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  console.log(`[hand-in] ${GAME_TITLE} v${GAME_VERSION}: dossier.json written to ${join(out, 'dossier.json')}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
