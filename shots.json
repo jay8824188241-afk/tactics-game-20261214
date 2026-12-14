@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.png", "query": "?shot=cover" },
+  { "name": "2-forecast.png", "query": "?shot=forecast" },
+  { "name": "3-wayfort.png", "query": "?shot=fort" },
+  { "name": "4-victory.png", "query": "?shot=victory" }
+]

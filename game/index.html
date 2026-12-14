@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Tactics — Turn-Based Tactics</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="app">
+  <section id="board-wrap">
+    <canvas id="board" width="864" height="720" aria-label="Emberfall Tactics battle grid. Click a blue unit, then a highlighted tile to move, then a red enemy to attack."></canvas>
+    <div id="banner" class="hidden"></div>
+    <div id="overlay" class="hidden"></div>
+  </section>
+  <aside id="panel">
+    <header id="title-block">
+      <h1>EMBERFALL <span>TACTICS</span></h1>
+      <p id="objective">Defeat the Ashen host.</p>
+    </header>
+    <section id="turn-box">
+      <div id="turn-line"><strong id="turn-label">Turn 1</strong><span id="phase-label">Your phase</span></div>
+      <div id="turn-order" aria-label="Turn order"></div>
+    </section>
+    <section id="unit-card"></section>
+    <section id="forecast" class="hidden"></section>
+    <nav id="actions">
+      <button id="btn-ability" type="button">Ability</button>
+      <button id="btn-wait" type="button">Wait</button>
+      <button id="btn-undo" type="button">Undo move</button>
+      <button id="btn-end" type="button" class="primary">End turn ⏎</button>
+    </nav>
+    <section id="legend">
+      <span><i class="sw forest"></i>Forest +2 DEF</span>
+      <span><i class="sw hill"></i>Hill +2 ATK</span>
+      <span><i class="sw fort"></i>Fort heal</span>
+      <span><i class="sw water"></i>Water blocked</span>
+    </section>
+    <section id="log" aria-live="polite"></section>
+    <footer id="keys">
+      Click unit → blue tile moves → red foe attacks · Tab next unit · Arrows+Enter keyboard · E end turn · H help · M sound
+      <span id="score-line"></span>
+    </footer>
+  </aside>
+</main>
+<p id="status" role="status" aria-live="polite"></p>
+<script src="./src/config.js"></script>
+<script src="./src/state.js"></script>
+<script src="./src/rules.js"></script>
+<script src="./src/audio.js"></script>
+<script src="./src/render.js"></script>
+<script src="./src/ui.js"></script>
+<script src="./src/ai.js"></script>
+<script src="./src/input.js"></script>
+<script src="./src/main.js"></script>
+</body>
+</html>
